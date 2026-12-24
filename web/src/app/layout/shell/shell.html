@@ -1,0 +1,49 @@
+<div class="min-h-screen bg-white">
+  <header class="sticky top-0 z-10 border-b border-zinc-200 bg-white">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <div class="flex items-center gap-6">
+        <a routerLink="/tickets" class="text-sm font-semibold tracking-tight text-zinc-950">
+          Ticketing
+        </a>
+        <nav class="flex items-center gap-1">
+          <a
+            routerLink="/tickets"
+            routerLinkActive="bg-zinc-100 text-zinc-950"
+            class="px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+          >
+            Tickets
+          </a>
+          @if (auth.isAdmin()) {
+            <a
+              routerLink="/users"
+              routerLinkActive="bg-zinc-100 text-zinc-950"
+              class="px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:text-zinc-950"
+            >
+              Usuarios
+            </a>
+          }
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        @if (auth.currentUser(); as user) {
+          <span class="hidden text-sm text-zinc-600 sm:inline">{{ user.name }}</span>
+          <span class="border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs font-medium uppercase text-zinc-700">
+            {{ user.role }}
+          </span>
+        }
+        <button
+          type="button"
+          (click)="logout()"
+          class="border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-950"
+        >
+          Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <router-outlet />
+  </main>
+</div>
