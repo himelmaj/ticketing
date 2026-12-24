@@ -205,9 +205,9 @@
           <select [value]="t.assigned_to ?? ''" [disabled]="savingMeta()"
             (change)="onAssigneeChange($any($event.target).value)"
             class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none">
-            <option value="">Sin asignar</option>
+            <option value="" [selected]="t.assigned_to === null">Sin asignar</option>
             @for (agent of agents(); track agent.id) {
-            <option [value]="agent.id">{{ agent.name }}</option>
+            <option [value]="agent.id" [selected]="agent.id === t.assigned_to">{{ agent.name }}</option>
             }
           </select>
           } @else {
