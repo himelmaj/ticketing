@@ -1,5 +1,7 @@
 # Ticketing — Sistema de Soporte Técnico
 
+[![CI](https://github.com/himelmaj/ticketing/actions/workflows/ci.yml/badge.svg)](https://github.com/himelmaj/ticketing/actions/workflows/ci.yml)
+
 Aplicación web full-stack de gestión de tickets de soporte técnico construida con **Laravel 13 (API REST)**, **PostgreSQL 17**, **Angular 22 (Signal Forms + Tailwind CSS v4)** y **Docker Compose**.
 
 Incluye autenticación por tokens Bearer con Laravel Sanctum, control de acceso basado en 3 roles (`user`, `agent`, `admin`), flujo de estados de incidencias, asignación de agentes, comentarios públicos y notas internas para el equipo de soporte.
@@ -163,4 +165,38 @@ docker compose logs -f api web
 docker compose exec api php artisan test
 docker compose exec web npm test -- --watch=false
 docker compose exec web npm run build
+```
+
+---
+
+## Despliegue en producción (Docker)
+
+El repositorio incluye imágenes multi-stage optimizadas para producción:
+
+- **`api/Dockerfile.prod`**: FrankenPHP sobre PHP 8.4 con OPcache en modo producción (`validate_timestamps=0`), Composer `--no-dev --classmap-authoritative` y arranque con `php artisan optimize`.
+- **`web/Dockerfile.prod`**: compila el bundle de producción de Angular (`apiUrl: '/api'`) y lo sirve con Nginx (`gzip`, caché inmutable para assets, fallback SPA y proxy inverso de `/api/` hacia `api:8000` en el mismo origen).
+- **`docker-compose.prod.yml`**: expone únicamente el puerto de `web` (`APP_PORT`) y mantiene `api` y `db` aislados en la red interna con healthchecks.
+
+### Desplegar en un servidor
+
+```bash
+cp .env.prod.example .env.prod
+```
+
+Edita `.env.prod` con tu dominio, una contraseña segura para PostgreSQL y una clave `APP_KEY` generada con:
+
+```bash
+docker run --rm php:8.4-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
+```
+
+Construye y levanta el stack de producción:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+Para crear la cuenta inicial de administrador (o los datos de demo):
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec api php artisan db:seed --force
 ```

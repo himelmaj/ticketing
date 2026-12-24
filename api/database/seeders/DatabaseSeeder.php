@@ -45,6 +45,8 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $this->call(DemoSeeder::class);
+        if (! app()->isProduction() && class_exists(\Faker\Factory::class)) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }
