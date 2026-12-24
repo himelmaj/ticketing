@@ -161,5 +161,6 @@ Todas las rutas privadas requieren la cabecera `Authorization: Bearer <token>` y
 docker compose ps
 docker compose logs -f api web
 docker compose exec api php artisan test
+docker compose exec web npm test -- --watch=false
 docker compose exec web npm run build
 ```
