@@ -44,5 +44,7 @@ class DatabaseSeeder extends Seeder
                 'role' => UserRole::User,
             ]
         );
+
+        $this->call(DemoSeeder::class);
     }
 }
