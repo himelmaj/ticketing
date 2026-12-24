@@ -11,6 +11,9 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertJsonPath('status', 'ok');
+            ->assertJson([
+                'name' => 'Ticketing API',
+                'status' => 'ok',
+            ]);
     }
 }

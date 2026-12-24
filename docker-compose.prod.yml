@@ -20,7 +20,7 @@ services:
       dockerfile: Dockerfile.prod
     restart: unless-stopped
     environment:
-      APP_NAME: ${APP_NAME:-Ticketing}
+      APP_NAME: ${APP_NAME:-Ticketing API}
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?APP_KEY is required}
