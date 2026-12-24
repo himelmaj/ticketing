@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { LoginPayload, LoginResponse, User } from '../models/user.model';
+import { environment } from '@env/environment';
+import { LoginPayload, LoginResponse, User } from '@core/models/user.model';
 
 const TOKEN_KEY = 'ticketing_token';
 
