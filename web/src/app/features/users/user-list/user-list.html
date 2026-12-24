@@ -1,0 +1,174 @@
+<div class="space-y-6">
+    <div class="flex items-center justify-between gap-4">
+        <h1 class="text-lg font-semibold tracking-tight text-zinc-950">Usuarios</h1>
+        <button type="button" (click)="toggleCreate()"
+            class="bg-zinc-950 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-zinc-800">
+            {{ showCreate() ? 'Cerrar' : 'Nuevo usuario' }}
+        </button>
+    </div>
+
+    @if (showCreate()) {
+    <section class="border border-zinc-200 bg-white p-5">
+        @if (createError()) {
+        <div class="mb-4 border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            {{ createError() }}
+        </div>
+        }
+
+        <form [formRoot]="createForm" novalidate class="space-y-4">
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="space-y-1">
+                    <label for="user-name" class="block text-xs font-medium uppercase tracking-wide text-zinc-600">
+                        Nombre
+                    </label>
+                    <input id="user-name" type="text" [formField]="createForm.name" placeholder="Nombre completo"
+                        class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none" />
+                    @if (createForm.name().touched() && createForm.name().invalid()) {
+                    @for (err of createForm.name().errors(); track $index) {
+                    <p class="text-xs text-red-600">{{ err.message }}</p>
+                    }
+                    }
+                </div>
+
+                <div class="space-y-1">
+                    <label for="user-email" class="block text-xs font-medium uppercase tracking-wide text-zinc-600">
+                        Email
+                    </label>
+                    <input id="user-email" type="email" [formField]="createForm.email"
+                        placeholder="usuario@ticketing.com"
+                        class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none" />
+                    @if (createForm.email().touched() && createForm.email().invalid()) {
+                    @for (err of createForm.email().errors(); track $index) {
+                    <p class="text-xs text-red-600">{{ err.message }}</p>
+                    }
+                    }
+                </div>
+
+                <div class="space-y-1">
+                    <label for="user-password" class="block text-xs font-medium uppercase tracking-wide text-zinc-600">
+                        Contraseña
+                    </label>
+                    <input id="user-password" type="password" [formField]="createForm.password"
+                        placeholder="Mínimo 8 caracteres"
+                        class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none" />
+                    @if (createForm.password().touched() && createForm.password().invalid()) {
+                    @for (err of createForm.password().errors(); track $index) {
+                    <p class="text-xs text-red-600">{{ err.message }}</p>
+                    }
+                    }
+                </div>
+
+                <div class="space-y-1">
+                    <label for="user-role" class="block text-xs font-medium uppercase tracking-wide text-zinc-600">
+                        Rol
+                    </label>
+                    <select id="user-role" [formField]="createForm.role"
+                        class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none">
+                        <option value="user">User</option>
+                        <option value="agent">Agent</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" [disabled]="createForm().submitting()"
+                    class="bg-zinc-950 px-4 py-2 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50">
+                    {{ createForm().submitting() ? 'Creando...' : 'Crear usuario' }}
+                </button>
+            </div>
+        </form>
+    </section>
+    }
+
+    <div class="flex justify-end">
+        <select [value]="roleFilter()" (change)="onRoleFilterChange($any($event.target).value)"
+            class="border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none">
+            <option value="">Rol: todos</option>
+            <option value="admin">Admin</option>
+            <option value="agent">Agent</option>
+            <option value="user">User</option>
+        </select>
+    </div>
+
+    @if (errorMessage()) {
+    <div class="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        {{ errorMessage() }}
+    </div>
+    }
+
+    <div class="overflow-x-auto border border-zinc-200 bg-white">
+        <table class="w-full border-collapse text-left text-sm">
+            <thead>
+                <tr class="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500">
+                    <th class="px-4 py-3 font-medium">Nombre</th>
+                    <th class="px-4 py-3 font-medium">Email</th>
+                    <th class="px-4 py-3 font-medium">Rol</th>
+                    <th class="px-4 py-3 font-medium">Alta</th>
+                    <th class="px-4 py-3 font-medium text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-200">
+                @if (loading()) {
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-sm text-zinc-500">Cargando...</td>
+                </tr>
+                } @else if (users().length === 0) {
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-sm text-zinc-500">Sin usuarios.</td>
+                </tr>
+                } @else {
+                @for (user of users(); track user.id) {
+                <tr class="transition hover:bg-zinc-50">
+                    <td class="px-4 py-3 font-medium text-zinc-950">
+                        {{ user.name }}
+                        @if (isSelf(user)) {
+                        <span class="ml-2 text-xs text-zinc-400">(tú)</span>
+                        }
+                    </td>
+                    <td class="px-4 py-3 text-zinc-600">{{ user.email }}</td>
+                    <td class="px-4 py-3">
+                        <select [value]="user.role" [disabled]="isSelf(user)"
+                            (change)="changeUserRole(user, $any($event.target).value)"
+                            class="border border-zinc-200 bg-white px-2 py-1 text-xs uppercase text-zinc-800 focus:border-zinc-950 focus:outline-none disabled:bg-zinc-50 disabled:text-zinc-400">
+                            <option value="user">user</option>
+                            <option value="agent">agent</option>
+                            <option value="admin">admin</option>
+                        </select>
+                    </td>
+                    <td class="px-4 py-3 text-xs text-zinc-500">
+                        {{ user.created_at | date: 'dd/MM/yyyy' }}
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        @if (!isSelf(user)) {
+                        <button type="button" (click)="deleteUser(user)"
+                            class="border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50">
+                            Eliminar
+                        </button>
+                        }
+                    </td>
+                </tr>
+                }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (meta(); as m) {
+    @if (m.last_page > 1) {
+    <div class="flex items-center justify-between text-xs text-zinc-600">
+        <span>Página {{ m.current_page }} de {{ m.last_page }} ({{ m.total }})</span>
+        <div class="flex gap-2">
+            <button type="button" [disabled]="m.current_page <= 1" (click)="goToPage(m.current_page - 1)"
+                class="border border-zinc-200 bg-white px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-40">
+                Anterior
+            </button>
+            <button type="button" [disabled]="m.current_page >= m.last_page" (click)="goToPage(m.current_page + 1)"
+                class="border border-zinc-200 bg-white px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-40">
+                Siguiente
+            </button>
+        </div>
+    </div>
+    }
+    }
+</div>

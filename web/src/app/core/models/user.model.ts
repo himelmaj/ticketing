@@ -18,3 +18,17 @@ export interface LoginResponse {
   token: string;
   user: User;
 }
+
+export interface CreateUserPayload {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
+export interface UpdateUserPayload {
+  name?: string;
+  email?: string;
+  password?: string;
+  role?: UserRole;
+}

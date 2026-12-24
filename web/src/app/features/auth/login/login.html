@@ -3,9 +3,9 @@
     <h1 class="mb-6 text-lg font-semibold tracking-tight text-zinc-950">Iniciar sesión</h1>
 
     @if (errorMessage()) {
-      <div class="mb-4 border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-        {{ errorMessage() }}
-      </div>
+    <div class="mb-4 border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+      {{ errorMessage() }}
+    </div>
     }
 
     <form [formRoot]="loginForm" novalidate class="space-y-4">
@@ -13,17 +13,12 @@
         <label for="email" class="block text-xs font-medium uppercase tracking-wide text-zinc-600">
           Email
         </label>
-        <input
-          id="email"
-          type="email"
-          [formField]="loginForm.email"
-          placeholder="admin@ticketing.com"
-          class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none"
-        />
+        <input id="email" type="email" [formField]="loginForm.email" placeholder="admin@ticketing.com"
+          class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none" />
         @if (loginForm.email().touched() && loginForm.email().invalid()) {
-          @for (err of loginForm.email().errors(); track $index) {
-            <p class="text-xs text-red-600">{{ err.message }}</p>
-          }
+        @for (err of loginForm.email().errors(); track $index) {
+        <p class="text-xs text-red-600">{{ err.message }}</p>
+        }
         }
       </div>
 
@@ -31,25 +26,17 @@
         <label for="password" class="block text-xs font-medium uppercase tracking-wide text-zinc-600">
           Contraseña
         </label>
-        <input
-          id="password"
-          type="password"
-          [formField]="loginForm.password"
-          placeholder="••••••••"
-          class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none"
-        />
+        <input id="password" type="password" [formField]="loginForm.password" placeholder="••••••••"
+          class="w-full border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none" />
         @if (loginForm.password().touched() && loginForm.password().invalid()) {
-          @for (err of loginForm.password().errors(); track $index) {
-            <p class="text-xs text-red-600">{{ err.message }}</p>
-          }
+        @for (err of loginForm.password().errors(); track $index) {
+        <p class="text-xs text-red-600">{{ err.message }}</p>
+        }
         }
       </div>
 
-      <button
-        type="submit"
-        [disabled]="loginForm().submitting()"
-        class="w-full bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
-      >
+      <button type="submit" [disabled]="loginForm().submitting()"
+        class="w-full bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50">
         {{ loginForm().submitting() ? 'Entrando...' : 'Entrar' }}
       </button>
     </form>
