@@ -59,4 +59,15 @@ class UserController extends Controller
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }
+
+    public function agents(): AnonymousResourceCollection
+    {
+        $agents = User::query()
+            ->whereIn('role', [UserRole::Agent->value, UserRole::Admin->value])
+            ->orderBy('name')
+            ->get();
+
+        return UserResource::collection($agents);
+    }
+
 }
