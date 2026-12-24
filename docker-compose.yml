@@ -5,7 +5,6 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./api:/app
-
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: db
@@ -28,8 +27,6 @@ services:
     depends_on:
       - api
     command: sh -c "npm start -- --host 0.0.0.0 --poll 2000"
-
-
 
   db:
     image: postgres:17
