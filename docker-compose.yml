@@ -17,6 +17,20 @@ services:
       - db
     command: php artisan serve --host=0.0.0.0 --port=8000
 
+  web:
+    image: node:26-alpine
+    working_dir: /app
+    ports:
+      - "127.0.0.1:4200:4200"
+    volumes:
+      - ./web:/app
+      - web_node_modules:/app/node_modules
+    depends_on:
+      - api
+    command: sh -c "npm start -- --host 0.0.0.0 --poll 2000"
+
+
+
   db:
     image: postgres:17
     environment:
@@ -28,3 +42,4 @@ services:
 
 volumes:
   postgres_data:
+  web_node_modules:
