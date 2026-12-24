@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import { LoginPayload, LoginResponse, User } from '@core/models/user.model';
+import { TicketService } from '@core/services/ticket.service';
 
 const TOKEN_KEY = 'ticketing_token';
 
@@ -11,6 +12,7 @@ const TOKEN_KEY = 'ticketing_token';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly ticketService = inject(TicketService);
   private readonly userSignal = signal<User | null>(null);
 
   readonly currentUser = this.userSignal.asReadonly();
@@ -64,5 +66,6 @@ export class AuthService {
   clearSession(): void {
     localStorage.removeItem(TOKEN_KEY);
     this.userSignal.set(null);
+    this.ticketService.clearAgentsCache();
   }
 }

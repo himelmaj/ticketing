@@ -1,9 +1,19 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { finalize, firstValueFrom } from 'rxjs';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  finalize,
+  firstValueFrom,
+  switchMap,
+} from 'rxjs';
 import {
   PaginationMeta,
   Ticket,
@@ -20,7 +30,11 @@ import { TicketService } from '@core/services/ticket.service';
 })
 export class TicketList implements OnInit {
   private readonly ticketService = inject(TicketService);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly auth = inject(AuthService);
+
+  private readonly searchInput$ = new Subject<string>();
+  private readonly reload$ = new Subject<void>();
 
   protected readonly tickets = signal<Ticket[]>([]);
   protected readonly meta = signal<PaginationMeta | null>(null);
@@ -65,7 +79,7 @@ export class TicketList implements OnInit {
             });
             this.showCreate.set(false);
             this.page.set(1);
-            this.loadTickets();
+            this.reload$.next();
             return undefined;
           } catch (err: unknown) {
             if (err instanceof HttpErrorResponse) {
@@ -95,60 +109,71 @@ export class TicketList implements OnInit {
   };
 
   ngOnInit(): void {
-    this.loadTickets();
-  }
-
-  protected loadTickets(): void {
-    this.loading.set(true);
-    this.errorMessage.set(null);
-
-    this.ticketService
-      .list({
-        search: this.search().trim() || undefined,
-        status: this.status() || undefined,
-        priority: this.priority() || undefined,
-        assigned_to: this.auth.isStaff() ? this.assignedTo() || undefined : undefined,
-        page: this.page(),
-      })
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: (response) => {
-          this.tickets.set(response.data);
-          this.meta.set(response.meta);
-        },
-        error: () => {
-          this.errorMessage.set('No se pudieron cargar los tickets.');
-        },
+    this.searchInput$
+      .pipe(debounceTime(250), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.search.set(value);
+        this.page.set(1);
+        this.reload$.next();
       });
+
+    this.reload$
+      .pipe(
+        switchMap(() => {
+          this.loading.set(true);
+          this.errorMessage.set(null);
+
+          return this.ticketService
+            .list({
+              search: this.search().trim() || undefined,
+              status: this.status() || undefined,
+              priority: this.priority() || undefined,
+              assigned_to: this.auth.isStaff() ? this.assignedTo() || undefined : undefined,
+              page: this.page(),
+            })
+            .pipe(
+              catchError(() => {
+                this.errorMessage.set('No se pudieron cargar los tickets.');
+                return EMPTY;
+              }),
+              finalize(() => this.loading.set(false)),
+            );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((response) => {
+        this.tickets.set(response.data);
+        this.meta.set(response.meta);
+      });
+
+    this.reload$.next();
   }
 
   protected onSearch(value: string): void {
-    this.search.set(value);
-    this.page.set(1);
-    this.loadTickets();
+    this.searchInput$.next(value);
   }
 
   protected onStatusChange(value: string): void {
     this.status.set(value);
     this.page.set(1);
-    this.loadTickets();
+    this.reload$.next();
   }
 
   protected onPriorityChange(value: string): void {
     this.priority.set(value);
     this.page.set(1);
-    this.loadTickets();
+    this.reload$.next();
   }
 
   protected onAssignedChange(value: string): void {
     this.assignedTo.set(value);
     this.page.set(1);
-    this.loadTickets();
+    this.reload$.next();
   }
 
   protected goToPage(nextPage: number): void {
     this.page.set(nextPage);
-    this.loadTickets();
+    this.reload$.next();
   }
 
   protected toggleCreate(): void {

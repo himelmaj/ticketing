@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, shareReplay } from 'rxjs';
 import {
   CreateTicketPayload,
   PaginatedResponse,
@@ -16,6 +16,7 @@ import { environment } from '@env/environment';
 export class TicketService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/tickets`;
+  private agentsCache$?: Observable<User[]>;
 
   list(filters: TicketFilters = {}): Observable<PaginatedResponse<Ticket>> {
     let params = new HttpParams();
@@ -63,8 +64,19 @@ export class TicketService {
   }
 
   listAgents(): Observable<User[]> {
-    return this.http
-      .get<{ data: User[] }>(`${environment.apiUrl}/agents`)
-      .pipe(map((r) => r.data));
+    if (!this.agentsCache$) {
+      this.agentsCache$ = this.http
+        .get<{ data: User[] }>(`${environment.apiUrl}/agents`)
+        .pipe(
+          map((r) => r.data),
+          shareReplay(1),
+        );
+    }
+
+    return this.agentsCache$;
+  }
+
+  clearAgentsCache(): void {
+    this.agentsCache$ = undefined;
   }
 }

@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize, firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom, forkJoin } from 'rxjs';
 import {
   Ticket,
   TicketComment,
@@ -207,15 +207,15 @@ export class TicketDetail implements OnInit {
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.ticketService
-      .get(id)
+    forkJoin({
+      ticket: this.ticketService.get(id),
+      comments: this.ticketService.listComments(id),
+    })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (ticket) => {
+        next: ({ ticket, comments }) => {
           this.ticket.set(ticket);
-          this.ticketService.listComments(id).subscribe({
-            next: (list) => this.comments.set(list),
-          });
+          this.comments.set(comments);
         },
         error: (err: unknown) => {
           this.errorMessage.set(this.extractError(err, 'No se pudo cargar el ticket.'));

@@ -121,8 +121,11 @@
           <th class="px-4 py-3 font-medium text-right">Fecha</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-zinc-200">
-        @if (loading()) {
+      <tbody
+        class="divide-y divide-zinc-200 transition-opacity"
+        [class.opacity-50]="loading() && tickets().length > 0"
+      >
+        @if (loading() && tickets().length === 0) {
         <tr>
           <td [attr.colspan]="auth.isStaff() ? 7 : 6" class="px-4 py-8 text-center text-sm text-zinc-500">
             Cargando...

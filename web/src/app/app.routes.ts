@@ -1,22 +1,34 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { roleGuard } from '@core/guards/role.guard';
-import { Login } from '@features/auth/login/login';
-import { TicketDetail } from '@features/tickets/ticket-detail/ticket-detail';
-import { TicketList } from '@features/tickets/ticket-list/ticket-list';
-import { UserList } from '@features/users/user-list/user-list';
 import { Shell } from '@layout/shell/shell';
 
 export const routes: Routes = [
-  { path: 'login', component: Login },
+  {
+    path: 'login',
+    loadComponent: () => import('@features/auth/login/login').then((m) => m.Login),
+  },
   {
     path: '',
     component: Shell,
     canActivate: [authGuard],
     children: [
-      { path: 'tickets', component: TicketList },
-      { path: 'tickets/:id', component: TicketDetail },
-      { path: 'users', component: UserList, canActivate: [roleGuard(['admin'])] },
+      {
+        path: 'tickets',
+        loadComponent: () =>
+          import('@features/tickets/ticket-list/ticket-list').then((m) => m.TicketList),
+      },
+      {
+        path: 'tickets/:id',
+        loadComponent: () =>
+          import('@features/tickets/ticket-detail/ticket-detail').then((m) => m.TicketDetail),
+      },
+      {
+        path: 'users',
+        canActivate: [roleGuard(['admin'])],
+        loadComponent: () =>
+          import('@features/users/user-list/user-list').then((m) => m.UserList),
+      },
       { path: '', redirectTo: 'tickets', pathMatch: 'full' },
     ],
   },
