@@ -5,6 +5,7 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./api:/app
+      - api_vendor:/app/vendor
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: db
@@ -12,6 +13,7 @@ services:
       DB_DATABASE: ticketing
       DB_USERNAME: ticketing
       DB_PASSWORD: ticketing_local
+      PHP_CLI_SERVER_WORKERS: "4"
     depends_on:
       - db
     command: php artisan serve --host=0.0.0.0 --port=8000
@@ -39,4 +41,5 @@ services:
 
 volumes:
   postgres_data:
+  api_vendor:
   web_node_modules:
